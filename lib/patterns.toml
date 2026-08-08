@@ -1,0 +1,37 @@
+# Detection rules for the staged-diff guard.
+# Every [[rule]] block is matched against added lines only; the first match wins.
+# Values use the form  key = 'value'  so the loader can read them with POSIX sh.
+
+[settings]
+allow_marker = 'guard:allow'
+max_findings = 25
+
+[[rule]]
+id = 'aws_access_key'
+severity = 'block'
+flags = ''
+pattern = 'AKIA[0-9A-Z]{16}'
+
+[[rule]]
+id = 'private_key_block'
+severity = 'block'
+flags = ''
+pattern = '-----BEGIN [A-Z ]*PRIVATE KEY-----'
+
+[[rule]]
+id = 'slack_token'
+severity = 'block'
+flags = ''
+pattern = 'xox[baprs]-[0-9A-Za-z-]{10,}'
+
+[[rule]]
+id = 'generic_assignment'
+severity = 'block'
+flags = 'i'
+pattern = '(secret|token|password|passwd|api_key|apikey)[[:space:]]*[:=][[:space:]]*[^[:space:]]{12,}'
+
+[[rule]]
+id = 'long_hex_blob'
+severity = 'warn'
+flags = 'i'
+pattern = '[0-9a-f]{40,}'
