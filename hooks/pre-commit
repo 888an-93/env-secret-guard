@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Pre-commit entry point for env-secret-guard.
+# Scans the staged diff and exits non-zero when a blocking rule matches.
+set -u
+
+HOOK_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+REPO_ROOT=${ENV_GUARD_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || dirname "$HOOK_DIR")}
+
+GUARD_ROOT=$REPO_ROOT
+GUARD_PATTERNS=${ENV_GUARD_PATTERNS:-$REPO_ROOT/lib/patterns.toml}
+export GUARD_ROOT GUARD_PATTERNS
+
+# shellcheck source=../lib/guard.sh
+. "$GUARD_ROOT/lib/guard.sh"
+
+if [ ! -r "$GUARD_PATTERNS" ]; then
+  printf 'env-secret-guard: cannot read %s\n' "$GUARD_PATTERNS" >&2
+  exit 4
+fi
+
+guard_main "$@"
